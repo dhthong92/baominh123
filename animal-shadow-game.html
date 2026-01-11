@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trò Chơi Đoán Bóng Động Vật</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 30px;
+            padding: 40px;
+            max-width: 900px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+            position: relative;
+        }
+
+        .header {
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 20px;
+            font-size: 1.2em;
+        }
+
+        .score-item {
+            background: #f0f0f0;
+            padding: 10px 20px;
+            border-radius: 15px;
+            font-weight: bold;
+        }
+
+        .correct { color: #4CAF50; }
+        .incorrect { color: #f44336; }
+
+        .question-section {
+            margin-bottom: 40px;
+        }
+
+        .question-text {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .animal-display {
+            margin: 30px auto;
+            max-width: 300px;
+            height: 300px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .animal-image {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            animation: bounceIn 0.6s ease-out;
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0); opacity: 0; }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .options-container {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+
+        .shadow-option {
+            width: 200px;
+            height: 250px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 20px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .shadow-option:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+        }
+
+        .shadow-option.correct-answer {
+            animation: correctPulse 0.6s ease;
+            background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+        }
+
+        .shadow-option.wrong-answer {
+            animation: wrongShake 0.5s ease;
+            background: linear-gradient(135deg, #ffeaa7 0%, #fab1a0 100%);
+        }
+
+        @keyframes correctPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes wrongShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .shadow-image {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: brightness(0);
+        }
+
+        .feedback {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 4em;
+            font-weight: bold;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
+        }
+
+        .feedback.show {
+            animation: feedbackPop 0.8s ease;
+        }
+
+        @keyframes feedbackPop {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0); }
+            50% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+        }
+
+        .next-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.3em;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            display: none;
+        }
+
+        .next-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        .next-button.show {
+            display: inline-block;
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .game-complete {
+            display: none;
+        }
+
+        .game-complete.show {
+            display: block;
+            animation: bounceIn 0.8s ease;
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: #f0f;
+            position: absolute;
+            animation: confetti-fall 3s linear infinite;
+        }
+
+        @keyframes confetti-fall {
+            to { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+
+        .restart-button {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.3em;
+            border-radius: 50px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .restart-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1>🐾 Trò Chơi Đoán Bóng Động Vật 🐾</h1>
+            <div class="score-board">
+                <div class="score-item">Câu hỏi: <span id="current-question">1</span>/<span id="total-questions">3</span></div>
+                <div class="score-item correct">✓ Đúng: <span id="correct-count">0</span></div>
+                <div class="score-item incorrect">✗ Sai: <span id="incorrect-count">0</span></div>
+            </div>
+        </div>
+
+        <div class="question-section" id="question-section">
+            <p class="question-text">Tìm bóng của động vật này nhé! 👇</p>
+            <div class="animal-display">
+                <img id="animal-image" class="animal-image" src="" alt="Animal">
+            </div>
+
+            <div class="options-container" id="options-container">
+                <!-- Shadow options will be inserted here -->
+            </div>
+
+            <button class="next-button" id="next-button">Câu tiếp theo →</button>
+        </div>
+
+        <div class="game-complete" id="game-complete">
+            <h2 style="color: #667eea; font-size: 3em; margin-bottom: 20px;">🎉 Chúc mừng! 🎉</h2>
+            <p style="font-size: 1.5em; margin-bottom: 20px;">Bạn đã hoàn thành trò chơi!</p>
+            <div style="font-size: 1.8em; margin: 20px 0;">
+                <span class="correct">✓ Đúng: <span id="final-correct">0</span></span> | 
+                <span class="incorrect">✗ Sai: <span id="final-incorrect">0</span></span>
+            </div>
+            <button class="restart-button" onclick="restartGame()">Chơi lại</button>
+        </div>
+
+        <div class="feedback" id="feedback"></div>
+    </div>
+
+    <script>
+        // Game data - you can easily replace these with your own images
+        const gameData = [
+            {
+                animal: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIxMDAiIGN5PSI4MCIgcj0iNTAiIGZpbGw9IiNGRkQ3MDAiLz48Y2lyY2xlIGN4PSI4NSIgY3k9IjcwIiByPSI4IiBmaWxsPSIjMDAwIi8+PGNpcmNsZSBjeD0iMTE1IiBjeT0iNzAiIHI9IjgiIGZpbGw9IiMwMDAiLz48cGF0aCBkPSJNIDg1IDk1IFEgMTAwIDEwNSAxMTUgOTUiIHN0cm9rZT0iI0ZGOTUwMCIgc3Ryb2tlLXdpZHRoPSIzIiBmaWxsPSJub25lIi8+PGNpcmNsZSBjeD0iMTAwIiBjeT0iMTQwIiByPSI0MCIgZmlsbD0iI0ZGRDcwMCIvPjxlbGxpcHNlIGN4PSI3MCIgY3k9IjExMCIgcng9IjE1IiByeT0iMzAiIGZpbGw9IiNGRkQ3MDAiLz48ZWxsaXBzZSBjeD0iMTMwIiBjeT0iMTEwIiByeD0iMTUiIHJ5PSIzMCIgZmlsbD0iI0ZGRDcwMCIvPjxlbGxpcHNlIGN4PSI4NSIgY3k9IjE3MCIgcng9IjEyIiByeT0iMjAiIGZpbGw9IiNGRjk1MDAiLz48ZWxsaXBzZSBjeD0iMTE1IiBjeT0iMTcwIiByeD0iMTIiIHJ5PSIyMCIgZmlsbD0iI0ZGOTUwMCIvPjxwYXRoIGQ9Ik0gOTAgNTAgUSA5NSA0NSAxMDAgNTAiIGZpbGw9IiNGRjk1MDAiLz48L3N2Zz4=',
+                name: 'Gà con',
+                shadows: [
+                    { image: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIxMDAiIGN5PSI4MCIgcj0iNTAiIGZpbGw9IiMwMDAiLz48Y2lyY2xlIGN4PSIxMDAiIGN5PSIxNDAiIHI9IjQwIiBmaWxsPSIjMDAwIi8+PGVsbGlwc2UgY3g9IjcwIiBjeT0iMTEwIiByeD0iMTUiIHJ5PSIzMCIgZmlsbD0iIzAwMCIvPjxlbGxpcHNlIGN4PSIxMzAiIGN5PSIxMTAiIHJ4PSIxNSIgcnk9IjMwIiBmaWxsPSIjMDAwIi8+PGVsbGlwc2UgY3g9Ijg1IiBjeT0iMTcwIiByeD0iMTIiIHJ5PSIyMCIgZmlsbD0iIzAwMCIvPjxlbGxpcHNlIGN4PSIxMTUiIGN5PSIxNzAiIHJ4PSIxMiIgcnk9IjIwIiBmaWxsPSIjMDAwIi8+PHBhdGggZD0iTSA5MCA1MCBRIDk1IDQ1IDEwMCA1MCIgZmlsbD0iIzAwMCIvPjwvc3ZnPg==', correct: true },
+                    { image: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIxMDAiIGN5PSI2MCIgcj0iNDAiIGZpbGw9IiMwMDAiLz48cG9seWdvbiBwb2ludHM9IjcwLDQwIDEzMCw0MCA1MCwyMCAxNTAsMjAiIGZpbGw9IiMwMDAiLz48Y2lyY2xlIGN4PSIxMDAiIGN5PSIxMzAiIHI9IjUwIiBmaWxsPSIjMDAwIi8+PGVsbGlwc2UgY3g9IjcwIiBjeT0iMTEwIiByeD0iMjAiIHJ5PSI0MCIgZmlsbD0iIzAwMCIvPjxlbGxpcHNlIGN4PSIxMzAiIGN5PSIxMTAiIHJ4PSIyMCIgcnk9IjQwIiBmaWxsPSIjMDAwIi8+PGVsbGlwc2UgY3g9Ijg1IiBjeT0iMTcwIiByeD0iMTAiIHJ5PSIxNSIgZmlsbD0iIzAwMCIvPjxlbGxpcHNlIGN4PSIxMTUiIGN5PSIxNzAiIHJ4PSIxMCIgcnk9IjE1IiBmaWxsPSIjMDAwIi8+PHBhdGggZD0iTSA1MCAyMCBRIDEwMCA1IDE1MCAyMCBRIDE1MCA0MCAxMDAgNTUgUSA1MCA0MCA1MCAyMCIgZmlsbD0iIzAwMCIvPjwvc3ZnPg==', correct: false },
+                    { image: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZWxsaXBzZSBjeD0iMTAwIiBjeT0iMTIwIiByeD0iNTAiIHJ5PSI3MCIgZmlsbD0iIzAwMCIvPjxjaXJjbGUgY3g9IjEwMCIgY3k9IjYwIiByPSI0NSIgZmlsbD0iIzAwMCIvPjxwb2x5Z29uIHBvaW50cz0iNjAsNTAgODAsODAgNTAsNjAiIGZpbGw9IiMwMDAiLz48cG9seWdvbiBwb2ludHM9IjE0MCw1MCAxMjAsODAgMTUwLDYwIiBmaWxsPSIjMDAwIi8+PGVsbGlwc2UgY3g9Ijc1IiBjeT0iMTYwIiByeD0iMTUiIHJ5PSIzMCIgZmlsbD0iIzAwMCIvPjxlbGxpcHNlIGN4PSIxMjUiIGN5PSIxNjAiIHJ4PSIxNSIgcnk9IjMwIiBmaWxsPSIjMDAwIi8+PHBhdGggZD0iTSA4MCAzMCBRIDEwMCAyMCAxMjAgMzAiIGZpbGw9IiMwMDAiLz48L3N2Zz4=', correct: false }
+                ]
+            },
+            {
+                animal: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIxMDAiIGN5PSI2MCIgcj0iNDAiIGZpbGw9IiNGRjk1MDAiLz48cG9seWdvbiBwb2ludHM9IjcwLDQwIDEzMCw0MCA1MCwyMCAxNTAsMjAiIGZpbGw9IiNGRjk1MDAiLz48Y2lyY2xlIGN4PSI4NSIgY3k9IjU1IiByPSI1IiBmaWxsPSIjMDAwIi8+PGNpcmNsZSBjeD0iMTE1IiBjeT0iNTUiIHI9IjUiIGZpbGw9IiMwMDAiLz48cGF0aCBkPSJNIDg1IDcwIFEgMTAwIDc1IDExNSA3MCIgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiLz48Y2lyY2xlIGN4PSIxMDAiIGN5PSIxMzAiIHI9IjUwIiBmaWxsPSIjRkZBNTAwIi8+PGVsbGlwc2UgY3g9IjcwIiBjeT0iMTEwIiByeD0iMjAiIHJ5PSI0MCIgZmlsbD0iI0ZGOTUwMCIvPjxlbGxpcHNlIGN4PSIxMzAiIGN5PSIxMTAiIHJ4PSIyMCIgcnk9IjQwIiBmaWxsPSIjRkY5NTAwIi8+PGVsbGlwc2UgY3g9Ijg1IiBjeT0iMTcwIiByeD0iMTAiIHJ5PSIxNSIgZmlsbD0iI0ZGODUwMCIvPjxlbGxpcHNlIGN4PSIxMTUiIGN5PSIxNzAiIHJ4PSIxMCIgcnk9IjE1IiBmaWxsPSIjRkY4NTAwIi8+PHBhdGggZD0iTSA1MCAyMCBRIDEwMCA1IDE1MCAyMCBRIDE1MCA0MCAxMDAgNTUgUSA1MCA0MCA1MCAyMCIgZmlsbD0iI0ZGOTUwMCIvPjwvc3ZnPg==',
+                name: 'Cú mèo',
+                shadows: [
+                    { image: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIxMDAiIGN5PSI2MCIgcj0iNDAiIGZpbGw9IiMwMDAiLz48cG9seWdvbiBwb2ludHM9IjcwLDQwIDEzMCw0MCA1MCwyMCAxNTAsMjAiIGZpbGw9IiMwMDAiLz48Y2lyY2xlIGN4PSIxMDAiIGN5PSIxMzAiIHI9IjUwIiBmaWxsPSIjMDAwIi8+PGVsbGlwc2UgY3g9IjcwIiBjeT0iMTEwIiByeD0iMjAiIHJ5PSI0MCIgZmlsbD0iIzAwMCIvPjxlbGxpcHNlIGN4PSIxMzAiIGN5PSIxMTAiIHJ4PSIyMCIgcnk9IjQwIiBmaWxsPSIjMDAwIi8+PGVsbGlwc2UgY3g9Ijg1IiBjeT0iMTcwIiByeD0iMTAiIHJ5PSIxNSIgZmlsbD0iIzAwMCIvPjxlbGxpcHNlIGN4PSIxMTUiIGN5PSIxNzAiIHJ4PSIxMCIgcnk9IjE1IiBmaWxsPSIjMDAwIi8+PHBhdGggZD0iTSA1MCAyMCBRIDEwMCA1IDE1MCAyMCBRIDE1MCA0MCAxMDAgNTUgUSA1MCA0MCA1MCAyMCIgZmlsbD0iIzAwMCIvPjwvc3ZnPg==', correct: true },
+                    { image: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIxMDAiIGN5PSI4MCIgcj0iNTAiIGZpbGw9IiMwMDAiLz48Y2lyY2xlIGN4PSIxMDAiIGN5PSIxNDAiIHI9IjQwIiBmaWxsPSIjMDAwIi8+PGVsbGlwc2UgY3g9IjcwIiBjeT0iMTEwIiByeD0iMTUiIHJ5PSIzMCIgZmlsbD0iIzAwMCIvPjxlbGxpcHNlIGN4PSIxMzAiIGN5PSIxMTAiIHJ4PSIxNSIgcnk9IjMwIiBmaWxsPSIjMDAwIi8+PGVsbGlwc2UgY3g9Ijg1IiBjeT0iMTcwIiByeD0iMTIiIHJ5PSIyMCIgZmlsbD0iIzAwMCIvPjxlbGxpcHNlIGN4PSIxMTUiIGN5PSIxNzAiIHJ4PSIxMiIgcnk9IjIwIiBmaWxsPSIjMDAwIi8+PHBhdGggZD0iTSA5MCA1MCBRIDk1IDQ1IDEwMCA1MCIgZmlsbD0iIzAwMCIvPjwvc3ZnPg==', correct: false },
+                    { image: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZWxsaXBzZSBjeD0iMTAwIiBjeT0iMTIwIiByeD0iNTAiIHJ5PSI3MCIgZmlsbD0iIzAwMCIvPjxjaXJjbGUgY3g9IjEwMCIgY3k9IjYwIiByPSI0NSIgZmlsbD0iIzAwMCIvPjxwb2x5Z29uIHBvaW50cz0iNjAsNTAgODAsODAgNTAsNjAiIGZpbGw9IiMwMDAiLz48cG9seWdvbiBwb2ludHM9IjE0MCw1MCAxMjAsODAgMTUwLDYwIiBmaWxsPSIjMDAwIi8+PGVsbGlwc2UgY3g9Ijc1IiBjeT0iMTYwIiByeD0iMTUiIHJ5PSIzMCIgZmlsbD0iIzAwMCIvPjxlbGxpcHNlIGN4PSIxMjUiIGN5PSIxNjAiIHJ4PSIxNSIgcnk9IjMwIiBmaWxsPSIjMDAwIi8+PHBhdGggZD0iTSA4MCAzMCBRIDEwMCAyMCAxMjAgMzAiIGZpbGw9IiMwMDAiLz48L3N2Zz4=', correct: false }
+                ]
+            },
+            {
+                animal: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZWxsaXBzZSBjeD0iMTAwIiBjeT0iMTIwIiByeD0iNTAiIHJ5PSI3MCIgZmlsbD0iI0ZGNkIzNSIvPjxjaXJjbGUgY3g9IjEwMCIgY3k9IjYwIiByPSI0NSIgZmlsbD0iI0ZGNkIzNSIvPjxwb2x5Z29uIHBvaW50cz0iNjAsNTAgODAsODAgNTAsNjAiIGZpbGw9IiNGRjU1MjAiLz48cG9seWdvbiBwb2ludHM9IjE0MCw1MCAxMjAsODAgMTUwLDYwIiBmaWxsPSIjRkY1NTIwIi8+PGNpcmNsZSBjeD0iODUiIGN5PSI1NSIgcj0iOCIgZmlsbD0iIzAwMCIvPjxjaXJjbGUgY3g9IjExNSIgY3k9IjU1IiByPSI4IiBmaWxsPSIjMDAwIi8+PGVsbGlwc2UgY3g9IjEwMCIgY3k9IjcwIiByeD0iMTAiIHJ5PSI1IiBmaWxsPSIjRkY1NTIwIi8+PGVsbGlwc2UgY3g9Ijc1IiBjeT0iMTYwIiByeD0iMTUiIHJ5PSIzMCIgZmlsbD0iI0ZGNkIzNSIvPjxlbGxpcHNlIGN4PSIxMjUiIGN5PSIxNjAiIHJ4PSIxNSIgcnk9IjMwIiBmaWxsPSIjRkY2QjM1Ii8+PHBhdGggZD0iTSA4NSA4MCBRIDQ1IFYgMTEwIEwgMzUgMTMwIEwgMjAgMTIwIiBzdHJva2U9IiNGRjZCMzUiIHN0cm9rZS13aWR0aD0iOCIgZmlsbD0ibm9uZSIvPjxwYXRoIGQ9Ik0gMTE1IDgwIEggMTU1IFYgMTEwIEwgMTY1IDEzMCBMIDE4MCAxMjAiIHN0cm9rZT0iI0ZGNkIzNSIgc3Ryb2tlLXdpZHRoPSI4IiBmaWxsPSJub25lIi8+PHBhdGggZD0iTSA4MCAzMCBRIDEwMCAyMCAxMjAgMzAiIGZpbGw9IiNGRjU1MjAiLz48L3N2Zz4=',
+                name: 'Mèo',
+                shadows: [
+                    { image: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIxMDAiIGN5PSI2MCIgcj0iNDAiIGZpbGw9IiMwMDAiLz48cG9seWdvbiBwb2ludHM9IjcwLDQwIDEzMCw0MCA1MCwyMCAxNTAsMjAiIGZpbGw9IiMwMDAiLz48Y2lyY2xlIGN4PSIxMDAiIGN5PSIxMzAiIHI9IjUwIiBmaWxsPSIjMDAwIi8+PGVsbGlwc2UgY3g9IjcwIiBjeT0iMTEwIiByeD0iMjAiIHJ5PSI0MCIgZmlsbD0iIzAwMCIvPjxlbGxpcHNlIGN4PSIxMzAiIGN5PSIxMTAiIHJ4PSIyMCIgcnk9IjQwIiBmaWxsPSIjMDAwIi8+PGVsbGlwc2UgY3g9Ijg1IiBjeT0iMTcwIiByeD0iMTAiIHJ5PSIxNSIgZmlsbD0iIzAwMCIvPjxlbGxpcHNlIGN4PSIxMTUiIGN5PSIxNzAiIHJ4PSIxMCIgcnk9IjE1IiBmaWxsPSIjMDAwIi8+PHBhdGggZD0iTSA1MCAyMCBRIDEwMCA1IDE1MCAyMCBRIDE1MCA0MCAxMDAgNTUgUSA1MCA0MCA1MCAyMCIgZmlsbD0iIzAwMCIvPjwvc3ZnPg==', correct: false },
+                    { image: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZWxsaXBzZSBjeD0iMTAwIiBjeT0iMTIwIiByeD0iNTAiIHJ5PSI3MCIgZmlsbD0iIzAwMCIvPjxjaXJjbGUgY3g9IjEwMCIgY3k9IjYwIiByPSI0NSIgZmlsbD0iIzAwMCIvPjxwb2x5Z29uIHBvaW50cz0iNjAsNTAgODAsODAgNTAsNjAiIGZpbGw9IiMwMDAiLz48cG9seWdvbiBwb2ludHM9IjE0MCw1MCAxMjAsODAgMTUwLDYwIiBmaWxsPSIjMDAwIi8+PGVsbGlwc2UgY3g9Ijc1IiBjeT0iMTYwIiByeD0iMTUiIHJ5PSIzMCIgZmlsbD0iIzAwMCIvPjxlbGxpcHNlIGN4PSIxMjUiIGN5PSIxNjAiIHJ4PSIxNSIgcnk9IjMwIiBmaWxsPSIjMDAwIi8+PHBhdGggZD0iTSA4MCAzMCBRIDEwMCAyMCAxMjAgMzAiIGZpbGw9IiMwMDAiLz48L3N2Zz4=', correct: true },
+                    { image: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48Y2lyY2xlIGN4PSIxMDAiIGN5PSI4MCIgcj0iNTAiIGZpbGw9IiMwMDAiLz48Y2lyY2xlIGN4PSIxMDAiIGN5PSIxNDAiIHI9IjQwIiBmaWxsPSIjMDAwIi8+PGVsbGlwc2UgY3g9IjcwIiBjeT0iMTEwIiByeD0iMTUiIHJ5PSIzMCIgZmlsbD0iIzAwMCIvPjxlbGxpcHNlIGN4PSIxMzAiIGN5PSIxMTAiIHJ4PSIxNSIgcnk9IjMwIiBmaWxsPSIjMDAwIi8+PGVsbGlwc2UgY3g9Ijg1IiBjeT0iMTcwIiByeD0iMTIiIHJ5PSIyMCIgZmlsbD0iIzAwMCIvPjxlbGxpcHNlIGN4PSIxMTUiIGN5PSIxNzAiIHJ4PSIxMiIgcnk9IjIwIiBmaWxsPSIjMDAwIi8+PHBhdGggZD0iTSA5MCA1MCBRIDk1IDQ1IDEwMCA1MCIgZmlsbD0iIzAwMCIvPjwvc3ZnPg==', correct: false }
+                ]
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let correctCount = 0;
+        let incorrectCount = 0;
+        let answered = false;
+
+        // Sound effects (using Web Audio API)
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playCorrectSound() {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            oscillator.frequency.setValueAtTime(523, audioContext.currentTime);
+            oscillator.frequency.setValueAtTime(659, audioContext.currentTime + 0.1);
+            oscillator.frequency.setValueAtTime(784, audioContext.currentTime + 0.2);
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.5);
+        }
+
+        function playWrongSound() {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            oscillator.frequency.setValueAtTime(200, audioContext.currentTime);
+            oscillator.frequency.setValueAtTime(150, audioContext.currentTime + 0.2);
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.4);
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.4);
+        }
+
+        function showFeedback(text, isCorrect) {
+            const feedback = document.getElementById('feedback');
+            feedback.textContent = text;
+            feedback.style.color = isCorrect ? '#4CAF50' : '#f44336';
+            feedback.classList.add('show');
+            setTimeout(() => {
+                feedback.classList.remove('show');
+            }, 800);
+        }
+
+        function createConfetti() {
+            const colors = ['#f44336', '#e91e63', '#9c27b0', '#673ab7', '#3f51b5', '#2196f3', '#03a9f4', '#00bcd4', '#009688', '#4caf50', '#8bc34a', '#cddc39', '#ffeb3b', '#ffc107', '#ff9800', '#ff5722'];
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.animationDelay = Math.random() * 3 + 's';
+                    document.body.appendChild(confetti);
+                    setTimeout(() => confetti.remove(), 3000);
+                }, i * 50);
+            }
+        }
+
+        function loadQuestion() {
+            answered = false;
+            const question = gameData[currentQuestionIndex];
+            
+            document.getElementById('current-question').textContent = currentQuestionIndex + 1;
+            document.getElementById('total-questions').textContent = gameData.length;
+            document.getElementById('animal-image').src = question.animal;
+            document.getElementById('next-button').classList.remove('show');
+            
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            question.shadows.forEach((shadow, index) => {
+                const option = document.createElement('div');
+                option.className = 'shadow-option';
+                option.innerHTML = `<img src="${shadow.image}" class="shadow-image" alt="Shadow ${index + 1}">`;
+                option.onclick = () => selectShadow(option, shadow.correct);
+                optionsContainer.appendChild(option);
+            });
+        }
+
+        function selectShadow(element, isCorrect) {
+            if (answered) return;
+            answered = true;
+
+            if (isCorrect) {
+                element.classList.add('correct-answer');
+                correctCount++;
+                playCorrectSound();
+                showFeedback('🎉 Chính xác!', true);
+                document.getElementById('correct-count').textContent = correctCount;
+            } else {
+                element.classList.add('wrong-answer');
+                incorrectCount++;
+                playWrongSound();
+                showFeedback('❌ Thử lại nhé!', false);
+                document.getElementById('incorrect-count').textContent = incorrectCount;
+            }
+
+            setTimeout(() => {
+                document.getElementById('next-button').classList.add('show');
+            }, 1000);
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < gameData.length) {
+                loadQuestion();
+            } else {
+                showGameComplete();
+            }
+        }
+
+        function showGameComplete() {
+            document.getElementById('question-section').style.display = 'none';
+            document.getElementById('game-complete').classList.add('show');
+            document.getElementById('final-correct').textContent = correctCount;
+            document.getElementById('final-incorrect').textContent = incorrectCount;
+            createConfetti();
+        }
+
+        function restartGame() {
+            currentQuestionIndex = 0;
+            correctCount = 0;
+            incorrectCount = 0;
+            document.getElementById('correct-count').textContent = 0;
+            document.getElementById('incorrect-count').textContent = 0;
+            document.getElementById('question-section').style.display = 'block';
+            document.getElementById('game-complete').classList.remove('show');
+            loadQuestion();
+        }
+
+        document.getElementById('next-button').onclick = nextQuestion;
+
+        // Initialize game
+        loadQuestion();
+    </script>
+</body>
+</html>
